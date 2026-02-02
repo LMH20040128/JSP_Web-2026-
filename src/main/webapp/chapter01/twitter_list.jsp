@@ -1,0 +1,73 @@
+<%@page import="java.util.ArrayList"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Insert title here</title>
+
+</head>
+<body>
+<%
+	request.setCharacterEncoding("utf-8");
+
+	// 사용자가 입력한 id를 세션에 저장 
+	String id = request.getParameter("id");
+	 
+	if(id == null){ // 요청받은 id가 없으면 
+		id= (String)session.getAttribute("id");
+		if(id==null){ // 세션에도 id가 없을떄 
+			response.sendRedirect("08_twitter_login.jsp");
+			return; // sendRedirect 후 코드 실행 방지 
+		}
+	}
+	
+	session.setAttribute("id", id);
+
+%>
+
+	<div align="center">
+		<!-- 메세지 입력 -->
+		<h3>my simple twitter</h3>
+		<p>
+			환영합니다, <strong><%=id %></strong>님!
+		</p>
+		<form action="tweet.jsp" method="post">
+			<label for="">트윗 입력:</label>
+			<input type="text" name="msg" placeholder="메세지를 입력하세요" required/>
+			<input type="submit" value="Tweet"/>
+		</form>
+		<hr />
+		
+		<!-- 트윗 목록 -->
+		<h4>트윗 목록</h4>
+		<ul>
+			<%
+			ArrayList<String> msgs = (ArrayList<String>) application.getAttribute("msgs");
+
+			if (msgs != null && !msgs.isEmpty()) {
+				int index = 0;
+				for (String msg : msgs) {
+			%>
+			<li><%=msg%>
+			
+				<form action="delete_tweet.jsp" method="get" style="display: inline;">
+					<input type="hidden" name="index" value="<%=index%>" /> 
+					
+				</form>
+				</li>
+			<%
+					index++;
+				}
+			} else {
+			%>
+			<p>트윗이 없습니다. 첫 번째 트윗을 남겨보세요!</p>
+			<%
+			}
+			%>
+		</ul>
+	</div>
+
+</body>
+</html>
